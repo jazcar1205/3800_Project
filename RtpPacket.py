@@ -15,16 +15,44 @@ class RtpPacket:
         timestamp = int(time())
         header = bytearray(HEADER_SIZE)
 
+
+
+        self.header = header
+
     # --------------
     # TO COMPLETE
     # --------------
     # Fill the header bytearray with RTP header fields
 
     # header[0] = ...
-    # ...
+
+        #Version, Padding, Extension, cc
+        self.header[0] = (version << 6) | (padding << 5) | (extension << 4) | cc
+
+        #Marker, pt
+        self.header[1] = (marker << 7) | pt
+
+        #Seqnum
+        self.header[2] = (seqnum >> 8) & 0xFF
+        self.header[3] = seqnum & 0xFF
+
+        #Timestamp
+        self.header[4] = (timestamp >> 24) & 0xFF
+        self.header[5] = (timestamp >> 16) & 0xFF
+        self.header[6] = (timestamp >> 8) & 0xFF
+        self.header[7] = timestamp & 0xFF
+
+        #SSRC
+        self.header[8] = (ssrc >> 24) & 0xFF
+        self.header[9] = (ssrc >> 16) & 0xFF
+        self.header[10] = (ssrc >> 8) & 0xFF
+        self.header[11] = ssrc & 0xFF
+
+
 
     # Get the payload from the argument
     # self.payload = ...
+        self.payload = payload
 
     def decode(self, byteStream):
         """Decode the RTP packet."""
