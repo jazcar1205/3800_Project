@@ -101,7 +101,7 @@ class Client:
                     rtpPacket.decode(data)
 
                     currFrameNbr = rtpPacket.seqNum()
-                    print("Current Seq Num: " + str(currFrameNbr))
+                    #print("Current Seq Num: " + str(currFrameNbr))
 
                     if currFrameNbr > self.frameNbr:  # Discard the late packet
                         self.frameNbr = currFrameNbr
@@ -139,7 +139,7 @@ class Client:
         try:
             self.rtspSocket.connect((self.serverAddr, self.serverPort))
         except:
-            tkMessageBox.showwarning('Connection Failed', 'Connection to \'%s\' failed.' % self.serverAddr)
+            tkinter.messagebox.showwarning('Connection Failed', 'Connection to \'%s\' failed.' % self.serverAddr)
 
     def sendRtspRequest(self, requestCode):
         """Send RTSP request to the server."""
@@ -227,7 +227,8 @@ class Client:
         # Send the RTSP request using rtspSocket.
         # ...
         self.rtspSocket.send(request.encode())
-        print('\nData sent:\n' + request)
+        for line in request.split('\n'):
+            print('C: ' + line)
 
     def recvRtspReply(self):
         """Receive RTSP reply from the server."""
@@ -235,7 +236,11 @@ class Client:
             reply = self.rtspSocket.recv(1024)
 
             if reply:
-                self.parseRtspReply(reply.decode("utf-8"))
+                decoded = reply.decode("utf-8")
+                for line in decoded.split('\n'):
+                    print('S: ' + line)
+                print('\n')
+                self.parseRtspReply(decoded)
 
             # Close the RTSP socket upon requesting Teardown
             if self.requestSent == self.TEARDOWN:
